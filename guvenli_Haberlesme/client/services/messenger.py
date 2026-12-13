@@ -136,12 +136,16 @@ class MessengerService:
         if msg_type != MessageType.ACK:
             raise ProtocolError(f"Beklenmeyen el sikisma yaniti: {msg_type}")
 
+
+
+        if self.mode == OperationCode.SECURE:
+            self._kx_strategy = create_kx_strategy(kx_alg, is_initiator=self.is_initiator)
+
         self._running = True
         self._recv_thread = threading.Thread(target=self._receive_loop, daemon=True)
         self._recv_thread.start()
 
         if self.mode == OperationCode.SECURE:
-            self._kx_strategy = create_kx_strategy(kx_alg, is_initiator=self.is_initiator)
             self.on_status_change(
                 f"Bağlanildi ({host}:{port}) | Oda: {self.room_id} | Mod: {mode.name} ({kx_alg.name})"
             )
