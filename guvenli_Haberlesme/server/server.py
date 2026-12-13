@@ -7,6 +7,8 @@ import threading
 from pathlib import Path
 from typing import Dict, Optional
 
+from client.services.messenger import create_kx_strategy
+from client.security.key_exchange.base import KeyExchangeError
 from client.transport.tcp import TCPTransport, TransportError
 from client.protocol.messages import (
     MessageType,
@@ -94,6 +96,12 @@ class SimpleServer:
 
             logger.info("Istemci baglandi [ID=%d | Ad=%s | Adres=%s:%d]", cid, name, addr[0], addr[1])
             session.send_message(MessageType.ACK, b"START_KX" if secure else b"READY")
+            kx = None
+            if secure:
+                kx = create_kx_strategy(hello.kx_algorithm, is_initiator=False)
+                first = kx.start()
+                if first is not None:
+                    session.send_message(MessageType.KEY_EXCHANGE, first)
             # 4. Dosya aktarimi durumu (bu istemciden gelen)
             file_name: Optional[str] = None
             chunks: list = []
@@ -105,6 +113,14 @@ class SimpleServer:
                 if secure and self._keys[cid] is None and msg_type != MessageType.KEY_EXCHANGE:
                     self._send_error(session, ErrorCode.KEY_MISMATCH, "Once anahtar degisimi yapilmali.")
                     continue
+                    if kx and msg_type == MessageType.KEY_EXCHANGE:
+                        reply, done = kx.process_peer_message(payload)
+                        if reply is not None:
+                            session.send_message(MessageType.KEY_EXCHANGE, reply)
+                        if done:
+                            self._keys[cid] = kx.aes_key
+                            logger.info("[%s] %s anahtar degisimi tamamlandi.", name, hello.kx_algorithm.name)
+                        continue
 
                 if msg_type == MessageType.TEXT:
                     text = ProtocolCodec.decode_text(payload)
@@ -153,7 +169,7 @@ class SimpleServer:
                 else:
                     logger.info("Yoksayilan mesaj tipi: %s", msg_type.name)
 
-        except (TransportError, ProtocolError) as exc:
+        except (TransportError, ProtocolError, KeyExchangeError) as exc:
             logger.info("Istemci ayrildi (%s): %s", name, exc)
         except Exception:
             logger.exception("Beklenmeyen hata (%s)", name)
