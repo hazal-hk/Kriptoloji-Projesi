@@ -34,6 +34,7 @@ class SimpleServer:
         self._sessions: Dict[int, ProtocolSession] = {}  # istemci_id -> oturum
         self._names: Dict[int, str] = {}
         self._keys: Dict[int, Optional[bytes]] = {}  # istemci_id -> AES anahtari
+        self._rooms: Dict[int, str] = {}  # istemci_id -> oda adi
         self._lock = threading.Lock()
         self._next_id = 1
 
@@ -55,7 +56,7 @@ class SimpleServer:
     def _peer(self, my_id: int) -> Optional[ProtocolSession]:
         with self._lock:
             for cid, s in self._sessions.items():
-                if cid != my_id:
+                if cid != my_id and self._rooms.get(cid) == self._rooms.get(my_id):
                     return s
         return None
 
@@ -81,14 +82,15 @@ class SimpleServer:
 
             # 3. Kayit (en fazla 2 istemci)
             with self._lock:
-                if len(self._sessions) >= 2:
-                    self._send_error(session, ErrorCode.INVALID_FRAME, "Sunucu dolu (maksimum 2 istemci).")
+                if list(self._rooms.values()).count(hello.room_id) >= 2:
+                    self._send_error(session, ErrorCode.ROOM_FULL, f"'{hello.room_id}' odasi dolu (maksimum 2 istemci).")
                     return
                 cid = self._next_id
                 self._next_id += 1
                 self._sessions[cid] = session
                 self._names[cid] = name
                 self._keys[cid] = None
+                self._rooms[cid] = hello.room_id
 
             logger.info("Istemci baglandi [ID=%d | Ad=%s | Adres=%s:%d]", cid, name, addr[0], addr[1])
             session.send_message(MessageType.ACK, b"START_KX" if secure else b"READY")
@@ -161,6 +163,7 @@ class SimpleServer:
                     self._sessions.pop(cid, None)
                     self._names.pop(cid, None)
                     self._keys.pop(cid, None)
+                    self._rooms.pop(cid, None)
             transport.close()
 
 
