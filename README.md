@@ -5,8 +5,8 @@
 | Ad Soyad | Öğrenci No | Rol | Sorumluluk |
 |---|---|---|---|
 | Hazal Karayiğit | `448887` | Master (sunucu) |
-| Ali Berk Bacaksız | `449460` | İstemci | 
-| Alpar Amirahmadov | `445844` | İstemci |
+| Ali Berk Bacaksız | `445844` | İstemci | 
+| Alpar Amirahmadov | `449460` | İstemci |
 
 Ortak: Giriş, karşılaşılan sorunlar, sonuç, görev dağılımı tablosu ve commit özeti.
 

@@ -1,4 +1,4 @@
-#denemek için yazinuz (guvenli_Sifreleme klasöründen):  python -m server.server
+
 import hashlib
 import logging
 import os
