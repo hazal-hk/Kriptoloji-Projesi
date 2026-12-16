@@ -24,17 +24,21 @@ Ortak: Giriş, karşılaşılan sorunlar, sonuç, görev dağılımı tablosu ve
 
 | Bilgisayar | Çalışan program |
 |---|---|
-| Bilgisayar 1 (Hazal) | `server.py` |
-| Bilgisayar 2 | `client.py` (İstemci 1) |
-| Bilgisayar 3 | `client.py` (İstemci 2) |
+| Bilgisayar 1 (Hazal) | `python -m server.server` |
+| Bilgisayar 2 (Ali)| `python -m client.main` (İstemci 1) |
+| Bilgisayar 3 (Alper)| `python -m client.main` (İstemci 2) |
+
+Her iki komut da `guvenli_Haberlesme` klasöründen çalıştırılır. Kurulum: `pip install -r requirements.txt`.
+Güvenli modda iki istemci de anahtar değişiminde **Başlatıcı (initiator)** rolünü seçmelidir; sunucu yanıtlayıcı olur.
+Protokol ayrıntıları: [`guvenli_Haberlesme/doc/Protocol.md`](guvenli_Haberlesme/doc/Protocol.md).
 
 
 ## Durum
 
 - [x] Güvensiz mod (metin + PDF, sunucu üzerinden yönlendirme)
-- [ ] Anahtar dağıtım yöntemleri (RSA, DH, ECC, Kyber)
-- [ ] Güvenli mod (AES, K1/K2 yeniden şifreleme)
+- [x] Anahtar dağıtım yöntemleri (RSA, DH, ECC, Kyber)
+- [x] Güvenli mod (AES, K1/K2 yeniden şifreleme)
 - [ ] Kütüphanesiz AES ve karşılaştırma
-- [ ] Süre ve paket boyutu ölçüm tablosu
+- [x] Süre ve paket boyutu ölçüm aracı (`kx_olcumler.csv`, `python -m server.olcum_ozet`); final ölçüm ayrı bilgisayarlarda alınacak
 - [ ] Wireshark yakalamaları (her mod için)
 - [ ] Rapor
