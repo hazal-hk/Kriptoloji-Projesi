@@ -113,6 +113,14 @@ class SimpleServer:
                     else:
                         self._send_error(session, ErrorCode.PEER_OFFLINE, "Diger istemci bagli degil.")
 
+                elif msg_type == MessageType.KEY_EXCHANGE:
+                    if peer:
+                        peer.send_message(MessageType.KEY_EXCHANGE, payload)
+                        self._keys[cid] = b"KEY_EXCHANGE_READY"
+                        logger.info("[SUNUCU -> diger istemci] KEY_EXCHANGE iletildi.")
+                    else:
+                        self._send_error(session, ErrorCode.PEER_OFFLINE, "Diger istemci bagli degil.")
+
                 elif msg_type == MessageType.FILE_START:
                     meta = ProtocolCodec.decode_file_start(payload)
                     file_name = os.path.basename(meta.file_name)

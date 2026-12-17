@@ -1,11 +1,14 @@
 import unittest
+from unittest.mock import Mock, patch
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives import padding
 
 from clientB.crypto.aes_manual import ManualAES128
 from clientB.crypto.aes_cipher import AESCipher
+from clientB.core.session_manager import ClientBSessionManager
 from clientB.protocol.packet_handler import (
     PacketHandler,
+    MessageType,
     OperationCode,
     KeyExchangeAlgorithm,
 )
@@ -54,6 +57,36 @@ class TestClientBModules(unittest.TestCase):
         self.assertEqual(unpacked.kx_algorithm, KeyExchangeAlgorithm.KYBER_768)
         self.assertEqual(unpacked.client_name, "Client B")
         self.assertEqual(unpacked.room_id, "oda1")
+
+    def test_secure_connect_resets_counters_before_starting_listener(self):
+        events = []
+        fake_socket = Mock()
+        fake_socket.recv_frame.return_value = (int(MessageType.ACK), b"START_KX")
+        fake_socket.reset_byte_counters.side_effect = lambda: events.append("reset")
+
+        class RecordingThread:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def start(self):
+                events.append("listener")
+
+        session = ClientBSessionManager("Test Client")
+        with patch(
+            "clientB.core.session_manager.SocketClient.connect",
+            return_value=fake_socket,
+        ), patch("clientB.core.session_manager.threading.Thread", RecordingThread):
+            session.connect(
+                "127.0.0.1",
+                5000,
+                OperationCode.SECURE,
+                KeyExchangeAlgorithm.RSA_2048,
+            )
+            try:
+                self.assertEqual(events, ["reset", "listener"])
+                self.assertTrue(session.is_connected)
+            finally:
+                session.disconnect()
 
     def test_all_four_key_exchange_benchmarks(self):
         # 4 anahtar dagitim algoritmasinin (RSA, DH, ECDH, Kyber) hatasiz calistigini dogrula

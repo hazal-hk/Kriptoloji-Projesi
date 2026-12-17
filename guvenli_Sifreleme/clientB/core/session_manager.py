@@ -146,6 +146,11 @@ class ClientBSessionManager:
             self._socket.close()
             raise PacketFormatError(f"Beklenmeyen el sikisma yaniti alindi: 0x{raw_type:02X}")
 
+        if self.mode == OperationCode.SECURE:
+            self._socket.reset_byte_counters()
+            self._kx_start_time = time.perf_counter()
+            self._kx_client = create_key_exchange_client(self.kx_alg, is_initiator=True)
+
         # 4. Arka plan dinleme thread'ini baslat
         self._connected = True
         self._listener_thread = threading.Thread(target=self._receive_loop, daemon=True)
@@ -153,9 +158,6 @@ class ClientBSessionManager:
 
         # 5. Mod kontrolu: Guvenli mod ise anahtar degisimini baslat
         if self.mode == OperationCode.SECURE:
-            self._socket.reset_byte_counters()
-            self._kx_start_time = time.perf_counter()
-            self._kx_client = create_key_exchange_client(self.kx_alg, is_initiator=True)
             self.on_status_update(
                 f"Sunucuya baglanildi ({host}:{port}) | Mod: GUVENLI ({self.kx_alg.name})"
             )
