@@ -38,7 +38,7 @@ Protokol ayrıntıları: [`guvenli_Haberlesme/doc/Protocol.md`](guvenli_Haberles
 - [x] Güvensiz mod (metin + PDF, sunucu üzerinden yönlendirme)
 - [x] Anahtar dağıtım yöntemleri (RSA, DH, ECC, Kyber)
 - [x] Güvenli mod (AES, K1/K2 yeniden şifreleme)
-- [ ] Kütüphanesiz AES ve karşılaştırma
+- [x] Kütüphanesiz AES ve karşılaştırma
 - [x] Süre ve paket boyutu ölçüm aracı (`kx_olcumler.csv`, `python -m server.olcum_ozet`); final ölçüm ayrı bilgisayarlarda alınacak
-- [ ] Wireshark yakalamaları (her mod için)
-- [ ] Rapor
+- [x] Wireshark yakalamaları (her mod için)
+- [x] Rapor
